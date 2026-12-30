@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0" ExtensionBundleId="br.gpiason.duocam" ExtensionBundleVersion="4.5.0" ExtensionBundleName="MultiCam Switch">
+  <ExtensionList><Extension Id="br.gpiason.duocam.panel" Version="4.5.0"/></ExtensionList>
+  <ExecutionEnvironment>
+    <HostList><Host Name="PPRO" Version="[26.0,99.9]"/></HostList>
+    <LocaleList><Locale Code="All"/></LocaleList>
+    <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="12.0"/></RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList><Extension Id="br.gpiason.duocam.panel"><DispatchInfo>
+    <Resources>
+      <MainPath>./index.html</MainPath>
+      <ScriptPath>./host.jsx</ScriptPath>
+      <CEFCommandLine><Parameter>--enable-nodejs</Parameter><Parameter>--mixed-context</Parameter></CEFCommandLine>
+    </Resources>
+    <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
+    <UI><Type>Panel</Type><Menu>MultiCam Switch</Menu>
+      <Geometry><Size><Height>485</Height><Width>370</Width></Size><MinSize><Height>126</Height><Width>220</Width></MinSize></Geometry>
+    </UI>
+  </DispatchInfo></Extension></DispatchInfoList>
+</ExtensionManifest>
+
