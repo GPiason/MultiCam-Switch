@@ -126,7 +126,7 @@ internal static partial class Core {
    }
   }
  }
- internal static void Machine(bool remove){
+ internal static void Machine(bool remove,string archive){
  #if !TEST
   if(!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))throw new UnauthorizedAccessException();
  #endif
@@ -136,18 +136,18 @@ internal static partial class Core {
     foreach(var f in tools)tx.Add(Path.Combine(Bin,f),null,null);
     tx.Add(Reader,null,null);tx.Add(RemoveExe,null,null);
    }else{
-    AddZip(tx,"tools",Bin,tools);
+    InstallTools(tx,archive);
     Component(tx,"reader",Reader);
     Component(tx,"uninstaller",RemoveExe);
    }
    tx.Apply();if(!remove)VerifyTools();tx.Commit();
   }
  }
- static void RunElevated(bool remove){
+ static void RunElevated(bool remove,string archive){
  #if TEST
- Machine(remove);
+ Machine(remove,archive);
  #else
- var psi=new ProcessStartInfo(Assembly.GetExecutingAssembly().Location,remove?"/remove-machine":"/install-machine");
+ var psi=new ProcessStartInfo(Assembly.GetExecutingAssembly().Location,remove?"/remove-machine":"/install-machine"+(archive==null?"":" \""+archive+"\""));
  psi.UseShellExecute=true;psi.Verb="runas";psi.WorkingDirectory=Environment.SystemDirectory;
  using(var proc=Process.Start(psi)){
   proc.WaitForExit();
@@ -197,14 +197,18 @@ internal static partial class Core {
     foreach(string dir in Directory.GetDirectories(folder))pending.Push(dir);
    }
   }
+  string temp=null;
+  try{
+  string archive=remove?null:PrepareTools(progress,out temp);
   using(var tx=new Change()){
    if(remove){foreach(string name in panelFiles)tx.Add(Path.Combine(Panel,name),null,null);}
    else AddZip(tx,"panel",Panel,panelFiles);
    progress(25,"Preparando o painel");tx.Apply();
    progress(45,remove?"Removendo o leitor e as ferramentas":"Instalando e verificando o leitor e o FFmpeg");
-   RunElevated(remove);
+   RunElevated(remove,archive);
    tx.Commit();
   }
+  }finally{if(temp!=null)try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
   progress(92,"Atualizando o registro de aplicativos");Register(remove);
   progress(100,"Concluído");
  }

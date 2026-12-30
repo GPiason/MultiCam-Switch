@@ -1,10 +1,10 @@
 from pathlib import Path
 from PIL import Image,ImageDraw
-from zipfile import ZipFile,ZIP_DEFLATED
+from zipfile import ZipFile
 import os,hashlib,subprocess as sp,sys
 sys.stdout.reconfigure(encoding='utf8')
 src=Path(os.environ['MCS_STAGE'])
-out=Path('../MultiCam-Switch-5.0.0-Offline.exe')
+out=Path('../MultiCam-Switch-5.0.0-Windows-x64.exe')
 csc=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 ico=Image.new('RGBA',(256,256))
 d=ImageDraw.Draw(ico)
@@ -20,7 +20,7 @@ Path('Info.cs').write_text('''using System.Reflection;
 [assembly: AssemblyProduct("MultiCam Switch")]
 [assembly: AssemblyVersion("5.0.0.0")]
 [assembly: AssemblyFileVersion("5.0.0.0")]''')
-base=[str(csc),'/nologo','/platform:x64','/optimize+','/codepage:65001','/r:System.IO.Compression.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/win32icon:mcs.ico','/win32manifest:app.manifest','Core.cs','Info.cs','Hashes.cs']
+base=[str(csc),'/nologo','/platform:x64','/optimize+','/codepage:65001','/r:System.IO.Compression.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/win32icon:mcs.ico','/win32manifest:app.manifest','Core.cs','Tools.cs','Info.cs','Hashes.cs']
 ui=['/target:winexe','Setup.cs']
 import secrets,tempfile
 signer=os.environ["MCS_SIGNER"]
@@ -48,19 +48,6 @@ dic={k:sha(v) for k,v in items.items() if k != 'panel'}
 with ZipFile(items["panel"]) as z:
  for name in z.namelist():
   if not name.endswith("/"):dic["panel/"+name]=hashlib.sha256(z.read(name)).hexdigest().upper()
-archive=Path(os.environ["MCS_FFMPEG_ARCHIVE"])
-if sha(archive)!="759D0A9831C436A0EB331AD36F236C06CB04AAA0005DA46571F0E9D3D9206F6B":
- raise ValueError("Wrong FFmpeg archive")
-items["tools"]=Path("offline.zip")
-with ZipFile(archive) as source,ZipFile(items["tools"],"w",ZIP_DEFLATED,compresslevel=5) as target:
- for name in ["ffmpeg.exe","ffprobe.exe","LICENSE","README.txt"]:
-  key="ffmpeg-9.0.2-full_build/"+("bin/" if name.endswith(".exe") else "")+name
-  with source.open(key) as stream,target.open(name,"w") as dest:
-   digest=hashlib.sha256()
-   while block:=stream.read(1024*1024):
-    digest.update(block)
-    dest.write(block)
-   dic["tools/"+name]=digest.hexdigest().upper()
 hashes(dic)
 resources=['/resource:'+str(v)+','+k for k,v in items.items()]
 compile_exe(base+resources+['/target:exe','/define:TEST','Test.cs','/out:lab.exe'])

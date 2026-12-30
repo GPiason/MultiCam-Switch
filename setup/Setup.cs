@@ -55,7 +55,7 @@ class Setup:Form {
   if(p==0){
    title.Text=remove?"Remover o MultiCam Switch?":update?"Atualização disponível":"Tudo pronto para começar";
    copy.Text=remove?"O painel deste perfil e os componentes compartilhados do MultiCam Switch serão removidos. Isso afeta outros usuários da máquina.":"Feche o Premiere, o Media Encoder e o After Effects. Todos os componentes estão incluídos. O Windows pedirá permissão de administrador.";
-   small.Text=remove?"Os projetos, as referências .gpc, os proxies e os backups serão mantidos. As câmeras .gpc ficarão offline sem o leitor.":"Reserve 1 GB livre. Seus atalhos, projetos e proxies serão mantidos. Inclui FFmpeg 9.0.2 de Gyan (GPLv3).";
+   small.Text=remove?"Os projetos, as referências .gpc, os proxies e os backups serão mantidos. As câmeras .gpc ficarão offline sem o leitor.":"Reserve 1 GB livre. O instalador baixa e verifica o FFmpeg 9.0.2 de Gyan (258 MB) se necessário. Seus ajustes serão mantidos.";
    next.Text=remove?"Avançar":update?"Atualizar":"Instalar";
   }else{
    title.Text=remove?"Confirmar remoção":update?"Atualizar para a versão 5.0.0":"Confirmar instalação";
@@ -80,8 +80,8 @@ class Setup:Form {
  }
  [STAThread] static int Main(string[] args){
   try{
-   if(args.Length==1&&args[0]==(remove?"/remove-machine":"/install-machine")){
-    Core.Machine(remove);return 0;
+   if((args.Length==1||(!remove&&args.Length==2))&&args[0]==(remove?"/remove-machine":"/install-machine")){
+    Core.Machine(remove,args.Length==2?args[1]:null);return 0;
    }
    if(args.Length!=0)return 2;
    using(var guard=new Mutex(false,"Local\\GPiason.MultiCamSwitch.Setup")){
