@@ -1,17 +1,29 @@
 # MultiCam Switch
 
-Plugin para Adobe Premiere Pro 26+ no Windows x64. Versão 4.5.0 beta.
+Plugin para Adobe Premiere Pro 26+ no Windows x64. Versão 5.0.0.
 
 Selecione um ou mais cortes na timeline e clique na faixa de vídeo desejada, por exemplo Jogo, Live ou Vertical. O painel usa o MP4 com múltiplas faixas e cria pequenas referências .gpc. Mantenha o original disponível. Proxies opcionais ocupam espaço adicional.
 
+[Novidades da versão 5.0.0](CHANGELOG.md)
+
+## Instalação no Windows x64
+
+Baixe o [código da versão 5.0.0 em ZIP](https://github.com/GPiason/MultiCam-Switch/archive/refs/tags/v5.0.0.zip). A distribuição pública é em código-fonte. O assistente gera o instalador offline localmente. Feche o Premiere, o Media Encoder e o After Effects antes de instalar ou atualizar.
+
+Extraia o projeto em uma pasta curta, instale Python 3.11+ com PATH, pip e Tk e obtenha o [Premiere Pro C++ SDK para Windows](https://developer.adobe.com/premiere-pro/) pela Adobe. Extraia o SDK. Abra **Instalar.cmd** e selecione a pasta do SDK. O assistente baixa as ferramentas, compila no computador e abre o instalador. Use uma pasta nova para cada versão.
+
+A assinatura do painel CEP é autoassinada. O executável local não tem assinatura de editor do Windows. Só execute fontes e ferramentas de procedência conhecida. Consulte [BUILD.md](BUILD.md) para o processo manual.
+
 ## Primeiros passos
 
-1. [Compile o instalador](BUILD.md), feche o Premiere e execute o instalador gerado.
+1. Adicione o MP4 à timeline. Se o Premiere falhar ao arrastar do painel Projeto, use o ícone de pasta do MultiCam Switch para abrir a gravação via DuoCam.
 2. Abra o MultiCam Switch no menu de extensões e selecione um corte da gravação na timeline.
 3. Escolha uma câmera ou configure um atalho. Use F para abrir o quadro correspondente na origem com áudio.
 4. Confira o sincronismo e os marcadores antes de exportar. Se o original mudar de pasta, use Smart Relink.
 
 Trabalhe inicialmente numa cópia do projeto. Efeitos aplicados diretamente no corte e curvas Bézier podem mudar durante a troca. Para zooms, prefira camadas de ajuste. O backup de preferências não inclui mídias ou projetos.
+
+No teste com uma RTX 5070, o arraste direto funcionou. No PC com RX 6600 XT, a abertura via DuoCam com D3D11VA funcionou. Esses testes não isolam a GPU como causa da diferença.
 
 ## Desenvolvimento
 
@@ -28,3 +40,11 @@ Copyright © 2026 GPiason
 O código original do MultiCam Switch é software livre sob a [GNU General Public License, versão 3](LICENSE) (SPDX `GPL-3.0-only`). Você pode usar, modificar e redistribuir o projeto nos termos dessa licença. O software é fornecido sem garantia, nos limites da lei aplicável.
 
 Ao distribuir uma versão modificada, mantenha a GPLv3 e identifique as alterações e suas datas. Se distribuir binários, forneça o código-fonte correspondente conforme a seção 6 da licença. Consulte também as [licenças das dependências externas](THIRD_PARTY.md).
+
+## Decodificação DuoCam
+
+Use **Abrir gravação via DuoCam** para ler o MP4 pelo importador .gpc. A opção **Decodificação DuoCam** só afeta a leitura de vídeo dessas referências. Não altera o decodificador de MP4 do Premiere, o áudio, as prévias ou a geração dos proxies.
+
+O modo automático consulta o adaptador do monitor principal. Usa NVDEC em NVIDIA, Quick Sync em Intel e D3D11VA em AMD e nos demais adaptadores detectados. Se o adaptador não for identificado, usa CPU. Em computadores com mais de uma GPU, selecione o método manualmente se necessário. Reabra o projeto após a mudança. O indicador informa a última leitura registrada pelo importador no perfil, inclusive de sessões anteriores.
+
+O leitor solicita quadros SDR de 8 bits em memória da GPU e os transfere para a CPU. Se a inicialização ou a leitura falhar, ele encerra a tentativa e solicita o mesmo quadro à CPU. O leitor permanece em CPU até ser reaberto. Uma nova referência pode tentar a GPU novamente. A aceleração não garante maior velocidade para cortes curtos ou buscas frequentes.
