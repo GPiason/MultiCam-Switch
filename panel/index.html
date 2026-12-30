@@ -210,7 +210,10 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
 <div id="bkMsg" role="status"></div>
 <button id="bkApply" hidden>Restaurar</button> <button id="bkCancel" hidden>Cancelar</button>
 </details>
-<details><summary>Sobre</summary><p>MultiCam Switch 5.0.0 · GPiason</p><p>GPLv3 · Premiere 26+ · Windows x64</p><p>Use a pasta para abrir um MP4. Clique com o botão direito em uma câmera para editar nome, cor e atalho.</p></details>
+<details id="aboutUpdate"><summary id="aboutTitle">Sobre</summary><p>MultiCam Switch <span id="installedVersion">5.1.0</span> · GPiason</p>
+<label><input type="checkbox" id="autoUpdate"> Verificar diariamente</label>
+<p id="updateNotes"></p><div id="updateActions"><button id="installUpdate" hidden>Atualizar agora</button><button id="laterUpdate" hidden>Ver depois</button><button id="checkUpdate">Verificar agora</button></div>
+<p id="updateStatus" role="status"></p><p>GPLv3 · Premiere 26+ · Windows x64</p><p>Use a pasta para abrir um MP4. Clique com o botão direito em uma câmera para editar nome, cor e atalho.</p></details>
 </section>
 <section id="keySettings" hidden>
 <header><strong id="keyHeading">Câmeras e atalhos</strong></header>
@@ -271,4 +274,9 @@ main button.active kbd{color:var(--c)}
 @media(min-width:475px){#cameraPanel main{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:650px){#cameraPanel main{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:560px){#switcher[data-markers=true] #cameraPanel main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#openPrefs.hasUpdate{position:relative}
+#openPrefs.hasUpdate:after{content:"";position:absolute;right:1px;top:1px;width:7px;height:7px;background:#76e5bf;border-radius:50%;border:1px solid #151619}
+#updateNotes,#updateStatus{white-space:pre-line;overflow-wrap:anywhere}
+#updateActions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+#installUpdate{background:#76e5bf;color:#121416}
 </style><script src="keys.js"></script><script src="previews.js"></script><script src="markers.js"></script><script src="shorts.js"></script><script src="audio.js"></script><script src="panel.js"></script></body></html>

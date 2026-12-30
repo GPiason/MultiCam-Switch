@@ -5,6 +5,10 @@
  const reference=req(path.join(dir,'media.js'));
  const $=id=>document.getElementById(id),main=document.querySelector('main'),msg=document.querySelector('output');
  const minimal=$('prefs')&&$('prefs').tagName==='SECTION';
+ if(minimal&&$('installedVersion')){
+   try{req(path.join(dir,'update.js')).mount(document,localStorage,$('installedVersion').textContent);}
+   catch(e){$('updateStatus').textContent='Atualizador indisponível.';}
+ }
  const palette=['#76e5bf','#ffb77f','#84baff','#c3a2ff','#f78fae','#ffd76c'];
  function colorFor(i){
    const c=localStorage.getItem('mcs.color.'+i);
