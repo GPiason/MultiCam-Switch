@@ -1,0 +1,18 @@
+'use strict';
+const u=require('../panel/update'),assert=require('assert'),fs=require('fs');
+const version=process.argv[2],name='MultiCam-Switch-'+version+'-Windows-x64.exe';
+const release={tag_name:'v'+version,body:fs.readFileSync(process.argv[3],'utf8')};
+const exe=fs.readFileSync('build/'+name);
+release.assets=[{name,size:exe.length,browser_download_url:'https://github.com/GPiason/MultiCam-Switch/releases/download/v'+version+'/'+name}];
+const item=u.verify(release,'5.0.0');
+assert(item);u.validate(exe,item.info);
+assert(u.newer('5.10.0','5.9.9'));
+assert(!u.newer('5.1.0-beta','5.0.0'));
+assert(!u.verify(release,version));
+assert(!u.verify({...release,draft:true},'5.0.0'));
+assert(!u.verify({...release,prerelease:true},'5.0.0'));
+assert.throws(()=>u.verify({...release,body:release.body.replace('mcs-v1 ','mcs-v1 A')},'5.0.0'));
+assert.throws(()=>u.verify({...release,tag_name:'v99.0.0'},'5.0.0'));
+assert.throws(()=>u.verify({...release,assets:[]},'5.0.0'));
+exe[0]^=1;assert.throws(()=>u.validate(exe,item.info));
+console.log('Signature, versions, asset and tamper checks OK');
