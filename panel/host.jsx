@@ -1370,7 +1370,30 @@ var GPDirect=(function(){
      return it.hasProxy()&&norm(it.getProxyPath())===norm(mov)?"OK|vinculado":"OK|vínculo não confirmado";
    }catch(e){return "ERR|MOV pronto. Vínculo não confirmado. "+String(e);}
  }
- return {backupDialog:backupDialog,existingProxy:existingProxy,relinkItems:relinkItems,matchInspect:matchInspect,sourceAV:sourceAV,proxySwitch:proxySwitch,proxyProject:proxyProject,proxyAttach:proxyAttach,shortInspect:shortInspect,shortAppend:shortAppend,shortBuild:shortBuild,
+ function directGpc(project,id,ref,title,fps){
+   try{
+     if(proxyProject()!=="OK|"+project||pending!==id)fail("O projeto mudou. Tente novamente.");
+     if(!/\.gpc$/i.test(ref)||!(fps>0))fail("Referência inválida.");
+     var p=app.project,root=p.rootItem,it=find(root,ref),bin=null;
+     if(!it){
+       for(var k=0;k<root.children.numItems;k++){
+         var b=root.children[k];
+         if(b.type===ProjectItemType.BIN&&b.name==="MultiCam Switch"){bin=b;break;}
+       }
+       if(!bin)bin=root.createBin("MultiCam Switch");
+       p.importFiles([ref],true,bin,false);
+       it=find(root,ref);
+       if(it)it.name=title;
+     }
+     if(!it||it.isOffline())fail("Confira a instalação do leitor DuoCam e o MP4.");
+     var warning="";
+     if(chapters.length)try{markers(it,null,it,1/fps);}catch(e){warning=" Confira os marcadores.";}
+     var opened=app.sourceMonitor.openProjectItem(it);
+     if(typeof opened==="number"&&opened!==0)return "OK|Abra o clipe pela pasta MultiCam Switch no Projeto."+warning;
+     return "OK|Arraste o clipe do Monitor de origem para a timeline."+warning;
+   }catch(e){return "ERR|DuoCam — "+String(e);}
+ }
+ return {directGpc:directGpc,backupDialog:backupDialog,existingProxy:existingProxy,relinkItems:relinkItems,matchInspect:matchInspect,sourceAV:sourceAV,proxySwitch:proxySwitch,proxyProject:proxyProject,proxyAttach:proxyAttach,shortInspect:shortInspect,shortAppend:shortAppend,shortBuild:shortBuild,
    markerStamp:markerStamp,markerStart:markerStart,markerPage:markerPage,markerGo:markerGo,markerClose:markerClose,
    finishFX:finishFX,prepare:prepare,focus:focus,record:record,restore:restore,peek:peek,relink:relink,begin:begin,append:append,inspect:inspect,change:change};
 }());

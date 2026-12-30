@@ -4,14 +4,19 @@
  const path=req('path'),dir=path.dirname(req('url').fileURLToPath(window.location.href));
  const reference=req(path.join(dir,'media.js'));
  const $=id=>document.getElementById(id),main=document.querySelector('main'),msg=document.querySelector('output');
- let backup=null;
+ const minimal=$('prefs')&&$('prefs').tagName==='SECTION';
+ const palette=['#76e5bf','#ffb77f','#84baff','#c3a2ff','#f78fae','#ffd76c'];
+ function colorFor(i){
+   const c=localStorage.getItem('mcs.color.'+i);
+   return palette.includes(c)?c:(model.views[i].h>model.views[i].w?palette[3]:palette[i%palette.length]);
+ }
  let busy=false,polling=false,last=null,model=null,version=0;
  const previews=window.MCSPreview && window.MCSPreview({
    req,ffmpeg:reference.ffmpeg,busy:()=>busy,read:()=>host('peek',[true]),redraw:draw,poll
  });
  const shortcuts=window.MCSKeys && window.MCSKeys({
    req,dir,redraw:draw,onMatch:()=>matchFrame(),
-   selection:()=>model && {busy,match:!!(last&&model.count===1&&/\.gpc$/i.test(model.sources.keys().next().value)),common:last?model.common:[],names:model.views.map((_,i)=>label(i))},
+   selection:()=>model && {busy,recording:model.multiple?null:model.key,colors:model.views.map((_,i)=>colorFor(i)),palette,match:!!(last&&model.count===1&&/\.gpc$/i.test(model.sources.keys().next().value)),common:last?model.common:[],names:model.views.map((_,i)=>label(i))},
    onKey:i=>{
      if(!model||busy||!last||!model.common.includes(i)||model.active===i)return;
      return choose(i);
@@ -27,10 +32,10 @@
    start:()=>{
      busy=true;version++;syncKeys();if(previews)previews.pause();
      main.querySelectorAll('button').forEach(b=>b.disabled=true);
-     $('rename').disabled=true;$('recover').hidden=true;
+     $('rename').disabled=true;
    },
    finish:success=>{
-     if(success){backup=null;model=null;last=null;msg.textContent='';}
+     if(success){model=null;last=null;msg.textContent='';}
      busy=false;draw();setTimeout(poll,0);
    }
  });
@@ -61,7 +66,7 @@
      if(busy||matching||!$('pxStop').hidden)throw Error('Aguarde a operação atual terminar.');
      busy=true;version++;syncKeys();if(previews)previews.pause();
    },
-   finish(){busy=false;last=null;backup=null;model=null;draw();setTimeout(poll,0);}
+   finish(){busy=false;last=null;model=null;draw();setTimeout(poll,0);}
  });
  if($('settingsBackup')&&$('settingsBackup').tagName==='DETAILS')req(path.join(dir,'backup.js')).mount({
    doc:document,store:localStorage,checkKeys:window.MCSCheckKeys,host,
@@ -84,24 +89,124 @@
      else reject(Error(r&&r.indexOf('ERR|')===0?r.slice(4):'Reabra o Premiere e confira a instalação do MultiCam Switch.'));
    }));
  }
+ const decoder=$('dcDecoder');
+ if(decoder&&req('process').env.LOCALAPPDATA){
+   const fs=req('fs'),base=path.join(req('process').env.LOCALAPPDATA,'GPiason','DuoCam2');
+   const cfg=path.join(base,'decoder.cfg'),status=path.join(base,'decoder.last');
+   const labels=['Automático','CPU','NVDEC','D3D11VA','Quick Sync'];
+   let saved='0';
+   try{
+     fs.mkdirSync(base,{recursive:true});
+     if(fs.existsSync(cfg)){
+       const v=fs.readFileSync(cfg,'utf8');
+       if(/^[0-4]$/.test(v))saved=v;
+     }
+   }catch(ignore){}
+   decoder.value=saved;
+   decoder.onchange=()=>{
+     try{
+       fs.writeFileSync(cfg,decoder.value,'ascii');saved=decoder.value;
+       $('dcDecoderNote').textContent='Salvo. Reabra o projeto para aplicar aos clipes em uso.';
+     }catch(e){decoder.value=saved;$('dcDecoderNote').textContent='Não foi possível salvar o modo.';}
+   };
+   function showDecoder(){
+     if(document.hidden||!decoder.parentElement||!decoder.parentElement.open)return;
+     try{
+       const s=fs.readFileSync(status,'ascii');
+       if(!/^[1-4][OFE]$/.test(s))return;
+       $('dcLast').textContent='Última leitura registrada: '+labels[Number(s[0])]+
+         (s[1]==='F'?' (recuperação após falha da GPU)':s[1]==='E'?' (falha)':'');
+     }catch(ignore){}
+   }
+   setInterval(showDecoder,1500);
+ }
+ const directButton=$('directGpc'),directFile=$('directFile'),directNote=$('directNote');
+ if(directButton&&directFile){
+   directButton.onclick=()=>{if(!busy){directFile.value='';directFile.click();}};
+   directFile.onchange=async()=>{
+     const file=directFile.files[0];
+     if(!file||busy)return;
+     busy=true;version++;directButton.disabled=true;
+     directNote.textContent='Lendo a gravação…';
+     try{
+       if(!file.path||!(/\.mp4$/i.test(file.path)))throw Error('Escolha o MP4 original.');
+       const project=await host('proxyProject',[]);
+       const d=await reference.describe(file.path);
+       const ref=await reference(d.file,0,true);
+       const name=localStorage.getItem('dc3.'+d.key+'.0')||d.views[0].label;
+       const title=path.basename(d.file).replace(/\.mp4$/i,'')+' ['+name+']'+(path.basename(ref).includes('-AV-')?' + áudio':'');
+       const rows=reference.chapters(d.file)||[],id='direct-'+Date.now();
+       const cached=await host('begin',[id,d.key,rows.length]);
+       if(cached!=='cached')for(let j=0;j<rows.length;j+=75)await host('append',[id,rows.slice(j,j+75)]);
+       directNote.textContent=await host('directGpc',[project,id,ref,title,d.views[0].fps]);
+     }catch(e){directNote.textContent=e.message||String(e);}
+     finally{directButton.disabled=false;busy=false;last=null;poll();}
+   };
+ }
+ if(minimal){
+   const prefs=$('prefs'),home=$('switcher');
+   function settings(open){
+     if(open&&busy)return;
+     home.hidden=open;prefs.hidden=!open;
+     if(open&&previews)previews.pause();
+     syncKeys();
+     if(!open){draw();poll();}
+   }
+   $('openPrefs').onclick=()=>settings(true);
+   $('goBack').onclick=()=>settings(false);
+   $('emptyOpen').onclick=()=>directButton.click();
+   prefs.addEventListener('toggle',e=>{
+     if(e.target.tagName==='DETAILS'&&e.target.open)
+       prefs.querySelectorAll('details').forEach(d=>{if(d!==e.target)d.open=false;});
+   },true);
+   document.addEventListener('keydown',e=>{
+     if(e.key!=='Escape'||e.defaultPrevented)return;
+     if(!$('keySettings').hidden)$('keyCancel').click();
+     else if(!prefs.hidden)settings(false);
+   });
+   const fade=(el,ms)=>{
+     let timer;
+     new MutationObserver(()=>{
+       clearTimeout(timer);el.hidden=false;
+       const text=el.textContent;
+       if(el===msg&&(/^\d+ faixas? ·/.test(text)||/^Selecione um trecho/.test(text))){el.hidden=true;return;}
+       if(!text||el.classList.contains('error')||/confira|erro|falha|atenção|não |sem novo vínculo/i.test(text))return;
+       timer=setTimeout(()=>{if(el.textContent===text)el.hidden=true;},ms);
+     }).observe(el,{childList:true,characterData:true,subtree:true});
+   };
+   fade(msg,3200);fade(directNote,6500);fade($('avStatus'),4500);
+ }
  function key(i){return 'dc3.'+model.key+'.'+i;}
  function label(i){return localStorage.getItem(key(i))||model.views[i].label;}
  function draw(){
-   $('recover').hidden=!backup || busy || !model || model.count!==1;
+
    main.textContent='';$('names').hidden=true;$('rename').textContent='Renomear';$('rename').disabled=!model||model.multiple;
    if(previews)previews.reset();
    if(shorts)shorts.draw();
    if(proxies)proxies.draw();
    $('file').textContent=model?(model.count>1?model.count+' cortes · ':'')+(model.multiple?model.total+' gravações':path.basename(model.file)):'';
+   if(minimal){
+     $('empty').hidden=!!model;
+     $('file').title=$('file').textContent;
+     if(model&&model.count>1)$('file').textContent=model.count+' cortes'+(model.multiple?' · '+model.total+' gravações':'');
+     if(!model)$('file').textContent='Sem seleção';
+     $('openPrefs').disabled=busy;
+     $('directGpc').disabled=busy;
+   }
    syncKeys();
    if(!model)return;
    main.className=(model.common.length===4?'four ':'')+(previews&&previews.enabled()?'withFrames':'');
    model.views.forEach((v,i)=>{
      if(!model.common.includes(i))return;
      const b=document.createElement('button'),spec=document.createElement('small');
-     b.style.setProperty('--c',v.h>v.w?'#daa9ff':i===0?'#74e9c6':'#ffc18c');
-     b.textContent=label(i);spec.textContent=model.multiple?("V"+(i+1)):v.w+' × '+v.h;b.appendChild(spec);
+     b.style.setProperty('--c',colorFor(i));
+     if(minimal){
+         const text=document.createElement('span');text.className='camText';text.textContent=label(i);b.appendChild(text);
+         b.oncontextmenu=e=>{e.preventDefault();if(!busy&&shortcuts)shortcuts.edit(i);};
+       }else b.textContent=label(i);
+       spec.textContent=model.multiple?("V"+(i+1)):v.w+' × '+v.h;b.appendChild(spec);
      b.title=model.multiple?'Faixa comum às gravações':'V'+(i+1)+' · '+Number(v.fps.toFixed(2))+' fps';
+     if(minimal)b.title=label(i)+' · '+spec.textContent+' · '+b.title+' · Clique direito para editar';
      const binding=shortcuts && shortcuts.label(i);
      if(binding){
        const hint=document.createElement('kbd');
@@ -192,21 +297,12 @@
      }
    }
  }
- $('recover').onclick=async()=>{
-   if(!backup||busy)return;
-   busy=true;version++;draw();
-   try{
-     await host('finishFX',[backup,'guard']);
-     const keys=await restoreZoom(backup);
-     msg.className='';msg.textContent='Ajustes reaplicados · '+keys+' keyframes verificados.';
-   }catch(err){msg.className='error';msg.textContent=err.message;}
-   finally{busy=false;draw();}
- };
  async function choose(angle){
 
    if(busy||!model||!model.common.includes(angle)||(navigation&&navigation.jumping()))return;
+   if(minimal){$('openPrefs').disabled=true;$('directGpc').disabled=true;}
    const startedAt=Date.now();let imageAt=0;msg.title='';
-   busy=true;version++;$('recover').hidden=true;$('rename').disabled=true;syncKeys();
+   busy=true;version++;$('rename').disabled=true;syncKeys();
    if(shorts)shorts.draw();
    if(previews)previews.pause();
    main.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -252,17 +348,17 @@
            await new Promise(resolve=>setTimeout(resolve,120));
            status=await host('relink',[]);
          }
-         
+
          result=result.slice(0,-5)+status;
        }
        }catch(err){linkError=err;}
        if(zoom){
          msg.textContent='Restaurando efeitos · '+(i+1)+' de '+n;
-         backup=id;keyCount+=await restoreZoom(id);
+         keyCount+=await restoreZoom(id);
        }
        let confirmedDelay=false;
        if(fast){
-         backup=id;
+
          if(verifyAV){await wait(100);confirmedDelay=true;}
          try{await host('finishFX',[id,'verify']);}
          catch(_){keyCount+=await restoreZoom(id);}

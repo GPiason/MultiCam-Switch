@@ -4,7 +4,8 @@ const keys='br.gpiason.multicamswitch.keys.v1',previews='br.gpiason.multicamswit
 const undo='br.gpiason.multicamswitch.beforeRestore.v1';
 const format='MultiCam Switch Settings',limit=8*1024*1024;
 const nameKey=/^dc3\.[a-f0-9]{24}\.(?:[0-9]|[12][0-9]|3[01])$/;
-const owned=k=>k===keys||k===previews||nameKey.test(k);
+const colorKey=/^mcs\.color\.(?:[0-9]|[12][0-9]|3[01])$/;
+const owned=k=>colorKey.test(k)||k===keys||k===previews||nameKey.test(k);
 function raw(store){
  const result={};
  for(let i=0;i<store.length;i++){
@@ -18,6 +19,7 @@ function validate(data,checkKeys){
  for(const [k,v] of Object.entries(data)){
   if(!owned(k)||typeof v!=='string')throw Error('Campo desconhecido no backup.');
   if(k===keys)checkKeys(JSON.parse(v));
+  else if(colorKey.test(k)){if(!/^#[0-9a-f]{6}$/i.test(v))throw Error('Cor inválida.');}
   else if(k===previews){
    if(v!=='on'&&v!=='off')throw Error('Preferência de miniaturas inválida.');
   }else if(!v.trim()||v.length>26||/[\x00-\x1f]/.test(v))throw Error('Nome de câmera inválido.');
@@ -52,7 +54,7 @@ function restore(store,data,checkKeys,exact=false){
  validate(data,checkKeys);
  const old=raw(store),previous=store.getItem(undo);
  const next={...data};
- if(!exact)for(const [k,v] of Object.entries(old))if(nameKey.test(k)&&!(k in next))next[k]=v;
+ if(!exact)for(const [k,v] of Object.entries(old))if((colorKey.test(k)||nameKey.test(k))&&!(k in next))next[k]=v;
  const folder=path.join(process.env.LOCALAPPDATA,'GPiason','MultiCamSwitch','Backups');
  fs.mkdirSync(folder,{recursive:true});
  const copy=save(folder,store,checkKeys,'Antes-de-restaurar');
@@ -74,7 +76,7 @@ function summary(data){
  const count=new Set(names.map(k=>k.split('.')[1])).size;
  const shortcuts=config?config.rows.filter(Boolean).length:4;
  return shortcuts+' atalhos '+(config&&config.enabled?'ativos':'configurados (desligados)')+
-  '\n'+names.length+' nomes · '+count+' gravações\nMiniaturas '+(data[previews]==='off'?'desligadas':'ligadas');
+  '\n'+names.length+' nomes · '+count+' gravações\nMiniaturas '+(data[previews]==='on'?'ligadas':'desligadas');
 }
 function mount({doc,store,checkKeys,host,ready,reload}){
  const $=id=>doc.getElementById(id),msg=$('bkMsg'),saveBtn=$('bkSave'),load=$('bkLoad'),back=$('bkUndo'),apply=$('bkApply'),cancel=$('bkCancel');

@@ -112,23 +112,24 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
 #shortDismiss{background:none;border:0;padding:0 3px;font-size:15px;line-height:1}
 @media(max-width:268px){#makeShort{flex-basis:100%;justify-content:center}}
 </style></head><body>
-<header>MultiCam Switch <small>4.5.0</small></header>
+
 <section id="switcher">
 <div id="cameraPanel">
-<div class="row">
- <div id="file"></div>
- <button id="previewToggle" aria-pressed="true" title="Mostrar ou ocultar miniaturas">
-  <svg aria-hidden="true" width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><rect width="5" height="5" rx="1"/><rect x="6" width="5" height="5" rx="1"/><rect y="6" width="5" height="5" rx="1"/><rect x="6" y="6" width="5" height="5" rx="1"/></svg>
-  Prévias
- </button>
-</div>
-<div id="previewLine" hidden></div>
+<header><strong>MultiCam Switch</strong><button class="ico" id="directGpc" title="Abrir gravação via DuoCam" aria-label="Abrir gravação via DuoCam" ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7V5h7l3 3h9v3M2 7v13h17l3-9H6L2 20"/></svg></button><button class="ico" id="previewToggle" title="Miniaturas" aria-label="Miniaturas" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button><button class="ico" id="openPrefs" title="Configurações" aria-label="Configurações" ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M10 2h4l.6 2.6 2 1.2 2.7-.7 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.7-2 1.2L14 22h-4l-.6-2.6-2-1.2-2.7.7-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.7 2-1.2z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></button></header>
+<div id="empty"><b>Selecione um corte na timeline</b><button id="emptyOpen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7V5h7l3 3h9v3M2 7v13h17l3-9H6L2 20"/></svg> Abrir gravação</button></div>
+
+
+ <input id="directFile" type="file" accept=".mp4" hidden>
+
+ <div id="directNote" style="font-size:11px;overflow-wrap:anywhere" role="status"></div>
+ <div id="previewLine" hidden></div>
 <main></main>
-<div class="row controls"><button id="makeShort" disabled title="Criar uma sequência vertical em 1080 × 1920">Criar Short</button><button id="shortcuts">Atalhos</button><button id="recover" hidden>Reaplicar zoom</button><button id="rename" disabled>Renomear</button></div>
+<div id="avBar"><div id="file"></div><button class="ico" id="pxToggle" title="Proxies" aria-label="Proxies" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h14v12H3z M8 20h13V9M7 8h6v4H7z"/></svg></button><button class="ico" id="makeShort" title="Criar Short" aria-label="Criar Short" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2h12v20H6z M10 9l5 3-5 3z"/></svg></button><button class="ico" id="markerToggle" title="Marcadores" aria-label="Marcadores" aria-expanded="false" aria-controls="markerDrawer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button></div>
+
 <div id="shortPicker" hidden></div>
 <div id="shortNote" hidden><span id="shortText" role="status"></span><button id="shortDismiss" title="Fechar aviso" aria-label="Fechar aviso">×</button></div>
 <div id="names" hidden></div>
-<div class="row" id="avBar"><button id="pxToggle" title="Preferência global do Premiere. Só afeta itens com proxy vinculado.">Proxies</button></div>
+
 <div id="avStatus" style="font-size:11px;color:#ffc18c" aria-live="polite"></div>
 <output aria-live="polite">Selecione um trecho na timeline.</output>
 <style>
@@ -141,12 +142,7 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
 #pxProgress{width:100%;accent-color:#75dfbe}
 #pxNote{white-space:pre-line;overflow-wrap:anywhere;margin-top:6px}
 </style>
-<details id="px"><summary>Gerenciar proxies</summary>
-<small>ProRes Proxy · Half · QuickTime MOV</small>
-<div id="pxRows"></div>
-<small>Proxies de vídeo para a timeline. MP4 extra é só para o original. Mantenha o painel aberto.</small>
-<button id="pxGo">Gerar proxies</button> <button id="pxStop" hidden>Cancelar</button>
-<progress id="pxProgress" max="100" hidden></progress><div id="pxNote" aria-live="polite"></div></details>
+
 <style>
 #relocate{border-top:1px solid #46494e;padding:9px 0;font-size:12px}
 #relocate summary{cursor:pointer;font-weight:600;color:#9be5d1}
@@ -155,17 +151,7 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
 #rlRows button.chosen{border-color:#75dfbe;color:#94efd5}
 #rlApply{background:#75dfbe;color:#152c25;font-weight:600}
 </style>
-<details id="relocate"><summary>Smart Relink</summary>
-<p>Salve uma cópia do projeto. Selecione a gravação ausente e localize o MP4 que foi movido.</p>
-<button id="rlScan">Examinar projeto</button>
-<div id="rlRows"></div>
-<input id="rlFile" type="file" accept=".mp4" hidden>
-<div id="rlManual" hidden style="margin-top:6px">
-<input id="rlPath" type="text" placeholder="Cole o caminho completo do novo MP4" aria-label="Caminho do novo MP4" style="width:100%;box-sizing:border-box;margin-bottom:5px">
-<button id="rlTest">Conferir caminho</button></div>
-<div id="rlStatus" role="status"></div>
-<button id="rlApply" hidden>Reconectar</button> <button id="rlCancel" hidden>Cancelar</button>
-</details>
+
 <style>
 #settingsBackup{border-top:1px solid #46494e;padding:9px 0;font-size:12px}
 #settingsBackup summary{cursor:pointer;font-weight:600;color:#9be5d1}
@@ -173,22 +159,14 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
 #settingsBackup button{margin:2px 0;padding:6px 9px}
 #bkSave,#bkApply{background:#75dfbe;color:#152c25;font-weight:600}
 </style>
-<details id="settingsBackup"><summary>Backup e restauração</summary>
-<p>Atalhos, nomes de câmeras e miniaturas. Mídias e projetos ficam de fora.</p>
-<button id="bkSave">Exportar</button> <button id="bkLoad">Importar</button> <button id="bkUndo" hidden>Desfazer restauração</button>
-<div id="bkMsg" role="status"></div>
-<button id="bkApply" hidden>Restaurar</button> <button id="bkCancel" hidden>Cancelar</button>
-</details>
+
 
 
 <div id="keyStatus" role="status" hidden></div>
 </div>
 <div id="markerPanel">
-<button id="markerToggle" aria-expanded="false" aria-controls="markerDrawer">
- <svg width="12" height="14" viewBox="0 0 12 14" fill="none" aria-hidden="true"><path d="M1.5 1.5h9V8L6 12.5 1.5 8z" fill="currentColor"/></svg>
- Marcadores <span id="markerCount"></span>
-</button>
-<section id="markerDrawer" hidden>
+
+<section id="markerDrawer" hidden><span id="markerCount"></span>
  <div class="row">
   <input type="search" id="markerQuery" placeholder="Buscar marcador…" aria-label="Buscar marcador por nome" spellcheck="false" autocomplete="off">
   <button id="markerRefresh" title="Atualizar marcadores" aria-label="Atualizar marcadores">
@@ -201,7 +179,43 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
 </section>
 </div>
 </section>
+<section id="prefs" hidden>
+<header><button class="ico" id="goBack" title="Voltar" aria-label="Voltar" ><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><strong>Configurações</strong></header>
+<button id="shortcuts">Câmeras e atalhos</button>
+<button id="rename" disabled hidden>Renomear</button>
+<details style="margin:5px 0"><summary>Desempenho</summary>
+ <select id="dcDecoder" style="width:100%;margin:6px 0" aria-label="Decodificador de vídeo">
+ <option value="0">Automático</option><option value="1">CPU · Compatibilidade</option>
+ <option value="2">NVIDIA · NVDEC</option><option value="3">DirectX · D3D11VA (AMD e outras)</option>
+ <option value="4">Intel · Quick Sync</option></select>
+ <small id="dcDecoderNote">Vale para novas leituras .gpc. Reabra o projeto para atualizar clipes já abertos.</small>
+ <div id="dcLast" style="margin:5px 0;font-size:11px" role="status"></div></details><details id="px"><summary>Gerenciar proxies</summary>
+<small>ProRes Proxy · Half · QuickTime MOV</small>
+<div id="pxRows"></div>
+<small>Proxies de vídeo para a timeline. MP4 extra é só para o original. Mantenha o painel aberto.</small>
+<button id="pxGo">Gerar proxies</button> <button id="pxStop" hidden>Cancelar</button>
+<progress id="pxProgress" max="100" hidden></progress><div id="pxNote" aria-live="polite"></div></details><details id="relocate"><summary>Smart Relink</summary>
+<p>Salve uma cópia do projeto. Selecione a gravação ausente e localize o MP4 que foi movido.</p>
+<button id="rlScan">Examinar projeto</button>
+<div id="rlRows"></div>
+<input id="rlFile" type="file" accept=".mp4" hidden>
+<div id="rlManual" hidden style="margin-top:6px">
+<input id="rlPath" type="text" placeholder="Cole o caminho completo do novo MP4" aria-label="Caminho do novo MP4" style="width:100%;box-sizing:border-box;margin-bottom:5px">
+<button id="rlTest">Conferir caminho</button></div>
+<div id="rlStatus" role="status"></div>
+<button id="rlApply" hidden>Reconectar</button> <button id="rlCancel" hidden>Cancelar</button>
+</details><details id="settingsBackup"><summary>Backup e restauração</summary>
+<p>Atalhos, nomes, cores e miniaturas. Mídias e projetos ficam de fora.</p>
+<button id="bkSave">Exportar</button> <button id="bkLoad">Importar</button> <button id="bkUndo" hidden>Desfazer restauração</button>
+<div id="bkMsg" role="status"></div>
+<button id="bkApply" hidden>Restaurar</button> <button id="bkCancel" hidden>Cancelar</button>
+</details>
+<details><summary>Sobre</summary><p>MultiCam Switch 5.0.0 · GPiason</p><p>GPLv3 · Premiere 26+ · Windows x64</p><p>Use a pasta para abrir um MP4. Clique com o botão direito em uma câmera para editar nome, cor e atalho.</p></details>
+</section>
 <section id="keySettings" hidden>
+<header><strong id="keyHeading">Câmeras e atalhos</strong></header>
+<div id="editCam" hidden><label for="camName">Nome nesta gravação</label><input id="camName" maxlength="26" autocomplete="off"><p>Cor da faixa</p><div id="swatches"></div></div>
+
  <label><input type="checkbox" id="keyEnabled">Ativar atalhos de câmera</label>
  <p id="keyGuide">Clique no atalho e pressione as teclas. Esc cancela e Backspace limpa.</p>
  <div id="keyRows"></div>
@@ -209,4 +223,52 @@ main kbd{display:block;margin-top:3px;font:600 11px 'Segoe UI',sans-serif;color:
  <div id="keyError" role="alert"></div>
  <footer><button id="keyDefault">Padrão</button><button id="keyCancel">Cancelar</button><button id="keySave">Salvar</button></footer>
 </section>
-<script src="keys.js"></script><script src="previews.js"></script><script src="markers.js"></script><script src="shorts.js"></script><script src="audio.js"></script><script src="panel.js"></script></body></html>
+<style>
+body{background:#191a1e;color:#eeeff4;padding:10px;font:12px 'Segoe UI',sans-serif}
+header{height:32px;gap:2px;margin-bottom:8px;justify-content:flex-start}
+header strong{font-size:13px;letter-spacing:-.2px;margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button{background:#292b31;border:1px solid #ffffff18;border-radius:7px;padding:7px 9px;color:#e8e9ee}
+button:disabled{cursor:default;opacity:.32}
+#makeShort.ico:before{display:none}
+body #makeShort.ico{flex:none}
+body button.ico,body #markerToggle.ico,body #previewToggle.ico{padding:6px;display:inline-flex;align-items:center;justify-content:center;flex:none;width:29px;height:29px;color:#b8bbc6;border:1px solid transparent;border-radius:6px;background:transparent;margin:0;gap:0}
+#markerToggle.ico:after{display:none}#markerToggle.ico svg{color:inherit}
+body button.ico:not(:disabled):hover,body #markerToggle.ico:hover,body #previewToggle.ico:hover{background:#ffffff10;color:white}
+body #markerToggle.ico[aria-expanded=true],body #previewToggle.ico[aria-pressed=true],body #pxToggle[aria-pressed=true]{background:#223d36;color:#83e6c6}
+#empty{text-align:center;padding:25px 2px;color:#bec0cc}
+#empty b{display:block;font-weight:400;margin-bottom:12px}
+#emptyOpen{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;background:#7ce1c2;color:#14241f;font-weight:650}
+#cameraPanel main{margin:7px 0 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+main:empty{display:none}
+#cameraPanel main button{border:1px solid #ffffff1a;background:#28292e;position:relative;border-radius:8px;display:flex;align-items:center;gap:7px;min-height:47px;padding:7px 8px;overflow:hidden;text-align:left;isolation:isolate}
+#cameraPanel main button:before{content:"";height:7px;width:7px;flex:none;background:var(--c);border-radius:50%}
+#cameraPanel main button.active{border-color:var(--c);color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+#cameraPanel main button.active:after{content:"";position:absolute;inset:0;background:var(--c);opacity:.12;z-index:-1}
+#cameraPanel main button:hover{border-color:var(--c)}
+main .camText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.3px;text-transform:uppercase;min-width:0;flex:1}
+main button small{display:none}
+main button kbd{font:11px 'Segoe UI';margin:0 0 0 auto;border-radius:4px;padding:2px 5px;border:1px solid #ffffff18;color:#c9ccd6;background:#15161b;white-space:nowrap;max-width:52%;overflow:hidden;text-overflow:ellipsis}
+main button.active kbd{color:var(--c)}
+#cameraPanel main.withFrames button{aspect-ratio:1.65;min-height:74px;align-items:flex-end;padding:7px}
+#cameraPanel main.withFrames button:before{position:absolute;top:8px;left:8px;box-shadow:0 0 0 2px #1119}
+#cameraPanel main.withFrames .camText{text-shadow:0 1px 4px #000}
+#cameraPanel .cameraFrame{position:absolute;inset:0;z-index:-2;margin:0;aspect-ratio:auto;height:100%;background-color:#121318}
+.cameraFrame:after{position:absolute;content:"";inset:0;background:linear-gradient(transparent 44%,#07080be8)}
+#avBar{border-top:1px solid #ffffff17;padding-top:6px;display:flex;align-items:center;gap:4px}
+#file{flex:1;min-width:0;font-size:11px;color:#adb0bd;margin:0}
+#markerDrawer{margin-top:8px}#markerCount{display:block;margin:4px 0}
+#directNote:not(:empty),#avStatus:not(:empty),output:not(:empty){margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+#prefs details,#prefs #shortcuts{background:#25272d;margin:6px 0!important;border-radius:7px;border:1px solid #ffffff0c;padding:9px;width:100%;text-align:left}
+#prefs summary{cursor:pointer;color:#e1e3ea;font-weight:600}#prefs details[open] summary{margin-bottom:10px;color:#80e4c5}
+#prefs select,input:not([type=checkbox]){padding:7px;min-width:0;background:#16171b;color:#eee;border-radius:6px;border:1px solid #43454c}
+#editCam input{width:100%;margin-top:6px}
+#swatches{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;padding:2px}
+#swatches button{width:21px;height:21px;border-radius:50%;padding:0;border:2px solid #191a1e}
+#swatches button[aria-pressed=true]{outline:1px solid white;outline-offset:1px}
+#keySettings footer{flex-wrap:wrap;gap:5px}#keySave{background:#76dfbd;color:#10261e}
+#keySettings{margin-top:0}#keyRows .editLine{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+@media(max-width:245px){#cameraPanel main{grid-template-columns:minmax(0,1fr)}body{padding:7px}header strong{font-size:11px}#keyRows>div{grid-template-columns:minmax(0,1fr) minmax(78px,45%) 26px}}
+@media(min-width:475px){#cameraPanel main{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:650px){#cameraPanel main{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:560px){#switcher[data-markers=true] #cameraPanel main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><script src="keys.js"></script><script src="previews.js"></script><script src="markers.js"></script><script src="shorts.js"></script><script src="audio.js"></script><script src="panel.js"></script></body></html>

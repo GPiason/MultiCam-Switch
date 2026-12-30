@@ -56,8 +56,8 @@
     const $=id=>document.getElementById(id);
     const toggle=$('previewToggle'),line=$('previewLine');
     const cp=req('child_process'),path=req('path'),cells=new Map(),cache=new Map();
-    let enabled=true,job=null,bytes=0;
-    try{enabled=localStorage.getItem(pref)!=='off';}catch(_){}
+    let enabled=false,job=null,bytes=0;
+    try{enabled=localStorage.getItem(pref)==='on';}catch(_){}
     const visible=()=>enabled&&!document.hidden&&!$('switcher').hidden&&$('names').hidden&&!busy();
     function paintToggle(){
       toggle.setAttribute('aria-pressed',String(enabled));
@@ -180,7 +180,7 @@
     window.addEventListener('beforeunload',cancel);
     paintToggle();
     return {visible,attach,reset,pause,update,enabled:()=>enabled,reload(){
-      pause();enabled=localStorage.getItem(pref)!=='off';paintToggle();
+      pause();enabled=localStorage.getItem(pref)==='on';paintToggle();
       if(!enabled){cache.clear();bytes=0;}
     }};
   }

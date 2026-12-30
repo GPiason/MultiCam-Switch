@@ -202,7 +202,7 @@
 
     function sync() {
       const sel=selection();
-      const visible=!document.hidden && $('keySettings').hidden && $('names').hidden &&
+      const visible=!document.hidden && !$('switcher').hidden && $('keySettings').hidden && $('names').hidden &&
         !(document.activeElement && document.activeElement.id==='markerQuery');
       const ready=!!(visible && sel && !sel.busy);
       const match=!!(ready&&sel.match&&onMatch);
@@ -325,20 +325,59 @@
       }
       refresh();
     }
-    function show(open) {
+    const minimal=$('prefs')&&$('prefs').tagName==='SECTION';
+    let editing=-1,source=null,color=null;
+    function camera(i){
+      if(!minimal||!source||!fields[i]||i>=source.names.length)return;
+      stopListening();editing=i;
+      $('editCam').hidden=false;$('keyDefault').hidden=true;
+      $('keyHeading').textContent='Editar câmera · V'+(i+1);
+      const name=$('camName');
+      name.value=source.names[i];name.disabled=!source.recording;
+      name.title=source.recording?'Nome nesta gravação':'Selecione apenas uma gravação para renomear';
+      color=source.colors[i];
+      const box=$('swatches');box.textContent='';
+      const colors=['Menta','Pêssego','Azul','Lilás','Rosa','Amarelo'];
+      source.palette.forEach((c,j)=>{
+        const b=document.createElement('button');
+        b.style.background=c;b.title=colors[j];b.setAttribute('aria-label',colors[j]);
+        b.setAttribute('aria-pressed',String(c===color));
+        b.onclick=()=>{color=c;Array.from(box.children).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};
+        box.appendChild(b);
+      });
+      fields.forEach((f,j)=>{f.row.hidden=j!==i;});
+    }
+    function show(open,index) {
       stopListening();
       $('switcher').hidden=open;$('keySettings').hidden=!open;
+      if(minimal){
+        $('prefs').hidden=true;$('editCam').hidden=true;
+        $('keyDefault').hidden=false;editing=-1;
+        $('keyHeading').textContent='Câmeras e atalhos';
+      }
       if (open) {
         const sel=selection();
         shown=Math.max(4,sel?sel.names.length:0,config.rows.reduce((last,row,i)=>row?i+1:last,0));
         $('keyEnabled').checked=config.enabled;
         legends=Object.assign({},config.legends);
         rows(config.rows);
+        if(minimal){
+          source=sel;
+          $('keyGuide').textContent='Clique na tecla e pressione o atalho. Esc cancela e Backspace limpa.'+(index==null&&sel?' Clique no nome para editar a câmera.':'');
+          if(sel)fields.forEach((f,i)=>{
+            if(i>=sel.names.length)return;
+            const name=f.row.firstChild;
+            name.className='editLine';name.tabIndex=0;name.setAttribute('role','button');
+            name.onclick=()=>camera(i);
+            name.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();camera(i);}};
+          });
+          if(index!=null)camera(index);
+        }
       }
       sync();
     }
     $('shortcuts').onclick=()=>show(true);
-    $('keyCancel').onclick=()=>show(false);
+    $('keyCancel').onclick=()=>{show(false);if(minimal)redraw();};
     $('keyDefault').onclick=()=>rows(defaults());
     $('keySave').onclick=()=>{
       stopListening();
@@ -351,7 +390,20 @@
           if(pair && punctuation[pair[1]] && symbol(legends[pair[1]]))
             next.legends[pair[1]]=legends[pair[1]];
         }
-        localStorage.setItem(storage,JSON.stringify(next));
+        const changes=[[storage,JSON.stringify(next)]];
+        if(minimal&&editing>=0){
+          const now=selection();
+          if(!now||now.recording!==source.recording||!now.names[editing])throw Error('A seleção mudou. Cancele e abra a câmera novamente.');
+          if(source.recording){
+            const name=$('camName').value.trim();
+            if(!name)throw Error('Digite o nome da câmera.');
+            if(name!==source.names[editing])changes.push(['dc3.'+source.recording+'.'+editing,name]);
+          }
+          changes.push(['mcs.color.'+editing,color]);
+        }
+        const old=changes.map(([k])=>[k,localStorage.getItem(k)]);
+        try{for(const [k,v] of changes)localStorage.setItem(k,v);}
+        catch(e){for(const [k,v] of old)if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);throw e;}
         config=next;
       } catch (e) { $('keyError').textContent=e.message;return; }
       broker.reset();show(false);redraw();
@@ -359,6 +411,6 @@
     window.addEventListener('beforeunload',()=>{setPanelKeys([]);broker.reset();});
     window.addEventListener('blur',stopListening);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening();sync();});
-    return {sync,reload(){broker.reset();config=read();sync();}, label:i=>config.enabled && !(onMatch&&config.rows[i]&&config.rows[i].join(',')==='0,70') ? label(config.rows[i],config.legends) : ''};
+    return {sync,edit(i){show(true,i);},reload(){broker.reset();config=read();sync();}, label:i=>config.enabled && !(onMatch&&config.rows[i]&&config.rows[i].join(',')==='0,70') ? label(config.rows[i],config.legends) : ''};
   };
 })();
