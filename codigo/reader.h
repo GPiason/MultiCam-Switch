@@ -10,7 +10,53 @@ struct Source {
     wchar_t path[1024];
 };
 static_assert(sizeof(Source)==2088,"Unexpected packing");
+// Decoder preferences and status are local to the Windows profile.
+enum Backend : unsigned { Auto=0, CPU=1, NVDEC=2, D3D=3, QSV=4 };
+static Backend displayBackend(){
+    DISPLAY_DEVICEW dev={};
+    dev.cb=sizeof(dev);
+    for(DWORD k=0;k<32 && EnumDisplayDevicesW(nullptr,k,&dev,0);++k){
+        if(!(dev.StateFlags&DISPLAY_DEVICE_PRIMARY_DEVICE))continue;
+        if(wcslen(dev.DeviceID)>=12){
+            wchar_t vendor[]={dev.DeviceID[8],dev.DeviceID[9],dev.DeviceID[10],dev.DeviceID[11],0};
+            if(!_wcsicmp(vendor,L"10DE"))return NVDEC;
+            if(!_wcsicmp(vendor,L"8086"))return QSV;
+        }
+        return D3D;
+    }
+    return CPU;
+}
+static HANDLE localDecoderFile(bool write){
+    wchar_t path[1024];
+    DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,950);
+    if(!n||n>=950)return INVALID_HANDLE_VALUE;
+    const wchar_t pref[]=LR"(\GPiason\DuoCam2\decoder.cfg)";
+    const wchar_t stat[]=LR"(\GPiason\DuoCam2\decoder.last)";
+    if(write)memcpy(path+n,stat,sizeof(stat));else memcpy(path+n,pref,sizeof(pref));
+    return CreateFileW(path,write?GENERIC_WRITE:GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+        nullptr,write?OPEN_ALWAYS:OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+}
+static Backend preferredBackend(){
+    HANDLE f=localDecoderFile(false);
+    char c='0';DWORD len=0;
+    if(f!=INVALID_HANDLE_VALUE){
+        if(!ReadFile(f,&c,1,&len,nullptr)||len!=1)c='0';
+        CloseHandle(f);
+    }
+    return c>='1'&&c<='4'?(Backend)(c-'0'):displayBackend();
+}
+static void reportBackend(Backend mode,bool fallback,bool error){
+    HANDLE f=localDecoderFile(true);
+    if(f==INVALID_HANDLE_VALUE)return;
+    char status[]={(char)('0'+mode),error?'E':fallback?'F':'O'};
+    DWORD written;
+    WriteFile(f,status,2,&written,nullptr);
+    CloseHandle(f);
+}
 struct Reader {
+    Backend backend;
+    bool fallback,reported;
+
     Source src;
     HANDLE pipe,child;
     int64_t next;
@@ -24,6 +70,7 @@ struct Reader {
     int rate() const {return (src.reserve&0x10000)?44100:48000;}
     int64_t samples() const {return (int64_t)((double)src.count*src.den*rate()/src.num+0.5);}
     void release(){
+        backend=Auto;fallback=false;reported=false;
         stop();
         for(int i=0;i<8;i++)if(cache[i]){
             HeapFree(GetProcessHeap(),0,cache[i]);cache[i]=nullptr;
@@ -62,10 +109,14 @@ struct Reader {
         memcpy(FFPATH+n,tail,sizeof(tail));
         wchar_t *cmd=(wchar_t*)HeapAlloc(GetProcessHeap(),0,8192); if(!cmd)return false;
         long long us=(long long)((double)frame*src.den*1000000.0/src.num);
+        const wchar_t* accel=backend==NVDEC?L"-hwaccel cuda -hwaccel_output_format cuda":
+            backend==QSV?L"-hwaccel qsv -hwaccel_output_format qsv":
+            backend==D3D?L"-hwaccel d3d11va -hwaccel_output_format d3d11":L"-hwaccel none";
+        const wchar_t* transfer=backend>CPU?L"hwdownload,format=nv12,format=yuv420p,":L"";
         if(audio){
             us=(long long)((double)frame*1000000.0/rate()+0.5);
             if(_snwprintf(cmd,4096,L"\"%ls\" -nostdin -v error -protocol_whitelist file -ss %I64dus -threads 1 -f mov -i \"%ls\" -map 0:a:%u -vn -sn -dn -ar %d -ac %u -af apad -t 86400 -f f32le pipe:1",FFPATH,us,src.path,audio-1,rate(),channels(audio))<0){HeapFree(GetProcessHeap(),0,cmd);return false;}
-        }else if(_snwprintf(cmd,4096,L"\"%ls\" -nostdin -v error -protocol_whitelist file -ss %I64dus -threads 4 -f mov -i \"%ls\" -map 0:v:%u -an -sn -dn -vf scale=%u:%u:flags=bilinear,vflip -fps_mode passthrough -pix_fmt bgra -threads 1 -f rawvideo pipe:1",FFPATH,us,src.path,src.angle,src.w,src.h)<0){HeapFree(GetProcessHeap(),0,cmd);return false;}
+        }else if(_snwprintf(cmd,4096,L"\"%ls\" -nostdin -v error -protocol_whitelist file -ss %I64dus %ls -threads 4 -f mov -i \"%ls\" -map 0:v:%u -an -sn -dn -vf %lsscale=%u:%u:flags=bilinear,vflip -fps_mode passthrough -pix_fmt bgra -threads 1 -f rawvideo pipe:1",FFPATH,us,accel,src.path,src.angle,transfer,src.w,src.h)<0){HeapFree(GetProcessHeap(),0,cmd);return false;}
         SECURITY_ATTRIBUTES sa={sizeof(sa),nullptr,TRUE};
         HANDLE out=nullptr;
         if(!CreatePipe(&pipe,&out,&sa,audio?262144:4*1024*1024)){HeapFree(GetProcessHeap(),0,cmd);return false;}
@@ -120,6 +171,18 @@ struct Reader {
         cursor=next;return true;
     }
     bool read(int64_t frame,char* data,int stride){
+        if(frame<0||frame>=src.count||stride<(int)src.w*4||!data)return false;
+        if(backend==Auto)backend=preferredBackend();
+        bool ok=decode(frame,data,stride);
+        if(!ok && backend>CPU){
+            // Discard partial frames, then seek directly to the requested frame on CPU.
+            stop();backend=CPU;fallback=true;reported=false;
+            ok=decode(frame,data,stride);
+        }
+        if(!reported){reportBackend(backend,fallback,!ok);reported=ok;}
+        return ok;
+    }
+    bool decode(int64_t frame,char* data,int stride){
         if(frame<0 || frame>=src.count || stride<(int)src.w*4)return false;
         DWORD row=src.w*4,bytes=row*src.h;
         unsigned slots=67108864/bytes;
@@ -130,16 +193,16 @@ struct Reader {
             return true;
         }
         if((!child || next>frame || frame-next>16) && !start(frame))return false;
-        ULONGLONG until=GetTickCount64()+20000;
+        ULONGLONG until=GetTickCount64()+(backend>CPU?5000:20000);
         while(next<=frame){
             DWORD total=src.w*src.h*4,done=0;
             while(done<total){
                 DWORD avail=0,got=0;
                 if(GetTickCount64()>until || !PeekNamedPipe(pipe,nullptr,0,nullptr,&avail,nullptr)){stop();return false;}
-                if(!avail){Sleep(GetTickCount64()+19985<until?0:1);continue;}
+                if(!avail){Sleep(1);continue;}
                 DWORD line=src.w*4, offset=done%line;
                 DWORD ask=(stride==(int)line)?total-done:line-offset;
-                if(!ReadFile(pipe,data+(size_t)(done/line)*stride+offset,ask,&got,nullptr)||!got){stop();return false;}
+                if(!ReadFile(pipe,data+(size_t)(done/line)*stride+offset,ask<avail?ask:avail,&got,nullptr)||!got){stop();return false;}
                 done+=got;
             }
             if(slots){

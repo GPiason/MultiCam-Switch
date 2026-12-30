@@ -23,3 +23,5 @@ AcquireSRWLockExclusive
 ReleaseSRWLockExclusive
 GetFileSizeEx
 GetEnvironmentVariableW
+
+WriteFile
