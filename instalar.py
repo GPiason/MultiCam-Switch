@@ -15,7 +15,7 @@ if not args.sdk:
     window.withdraw()
     if not messagebox.askokcancel('MultiCam Switch | Compilação local',
         'Selecione a pasta extraída do Premiere Pro C++ SDK para Windows.\n\n'
-        'A preparação baixa Zig, ZXPSignCmd, FFmpeg e Pillow e compila o instalador neste computador. '
+        'A preparação baixa Zig, ZXPSignCmd e Pillow e compila o instalador neste computador. '
         'O instalador gerado localmente não possui certificado de editor do Windows. '
         'Execute apenas se confiar nos fontes.'):
         sys.exit(0)
@@ -49,13 +49,10 @@ with tempfile.TemporaryDirectory(dir=build) as tmp:
         'b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e')
     with zipfile.ZipFile(d/'zig.zip') as z:
         z.extractall(d)
-    archive=d/'ffmpeg-9.0.2-full_build.zip'
-    download('https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/'+archive.name,
-        archive,'759d0a9831c436a0eb331ad36f236c06cb04aaa0005da46571f0e9d3d9206f6b')
     run(sys.executable,'-I','-m','venv',d/'venv')
     python=d/'venv/Scripts/python.exe'
     run(python,'-I','-m','pip','install','--only-binary=:all:','Pillow>=11')
-    run(python,'-I','build.py','--headers',headers,'--zig',d/zig/'zig.exe','--zxpsign',signer,'--ffmpeg-zip',archive)
+    run(python,'-I','build.py','--headers',headers,'--zig',d/zig/'zig.exe','--zxpsign',signer)
     run(signer,'-verify',build/'setup/panel.zip')
 if not args.build_only:
-    run(build/'MultiCam-Switch-5.0.0-Offline.exe')
+    run(build/'MultiCam-Switch-5.0.0-Windows-x64.exe')

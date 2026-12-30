@@ -8,11 +8,15 @@ Selecione um ou mais cortes na timeline e clique na faixa de vídeo desejada, po
 
 ## Instalação no Windows x64
 
-Baixe o [código da versão 5.0.0 em ZIP](https://github.com/GPiason/MultiCam-Switch/archive/refs/tags/v5.0.0.zip). A distribuição pública é em código-fonte. O assistente gera o instalador offline localmente. Feche o Premiere, o Media Encoder e o After Effects antes de instalar ou atualizar.
+Baixe [MultiCam-Switch-5.0.0-Windows-x64.exe](https://github.com/GPiason/MultiCam-Switch/releases/download/v5.0.0/MultiCam-Switch-5.0.0-Windows-x64.exe). Feche o Premiere, o Media Encoder e o After Effects. Execute o arquivo e escolha **Instalar** ou **Atualizar**. A instalação dos componentes compartilhados requer permissão de administrador.
+
+Reserve 1 GB livre. Na primeira instalação, o assistente baixa o FFmpeg de Gyan (258 MB) e verifica o SHA-256. Atualizações reutilizam a mesma versão se os arquivos estiverem íntegros. A edição funciona sem internet. Não é preciso instalar Python ou o SDK para usar o executável.
+
+## Compilar a partir do código-fonte
 
 Extraia o projeto em uma pasta curta, instale Python 3.11+ com PATH, pip e Tk e obtenha o [Premiere Pro C++ SDK para Windows](https://developer.adobe.com/premiere-pro/) pela Adobe. Extraia o SDK. Abra **Instalar.cmd** e selecione a pasta do SDK. O assistente baixa as ferramentas, compila no computador e abre o instalador. Use uma pasta nova para cada versão.
 
-A assinatura do painel CEP é autoassinada. O executável local não tem assinatura de editor do Windows. Só execute fontes e ferramentas de procedência conhecida. Consulte [BUILD.md](BUILD.md) para o processo manual.
+A assinatura do painel CEP é autoassinada. O executável não tem assinatura de editor do Windows. Só execute fontes e ferramentas de procedência conhecida. Consulte [BUILD.md](BUILD.md) para o processo manual.
 
 ## Primeiros passos
 

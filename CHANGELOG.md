@@ -6,7 +6,7 @@ Mudanças desde a 4.5.0 Beta para Premiere 26+ no Windows x64.
 - A engrenagem reúne desempenho, atalhos, proxies, Smart Relink e backup. O backup inclui as cores personalizadas.
 - O ícone de pasta abre o MP4 via DuoCam com áudio e capítulos, uma alternativa ao arraste direto do painel Projeto.
 - O leitor oferece NVDEC, Quick Sync e D3D11VA, com recuperação de quadros pela CPU. A compilação x64 dispensa AVX-512.
-- O assistente local gera um instalador offline e verifica o pacote do FFmpeg.
+- O instalador baixa e verifica o FFmpeg automaticamente e reutiliza instalações íntegras.
 
 ## Limitações conhecidas
 
