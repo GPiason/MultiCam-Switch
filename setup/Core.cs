@@ -9,12 +9,12 @@ using System.Security.Cryptography;
 using System.Security.Principal;
 using Microsoft.Win32;
 
-internal static class Core {
- public const string Version="4.5.0";
+internal static partial class Core {
+ public const string Version="5.0.0";
  public const string Product="MultiCam Switch";
  const string Arp=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\GPiason.MultiCamSwitch";
  const string Csxs=@"Software\Adobe\CSXS.12";
- static readonly string[] panelFiles={"index.html","panel.js","audio.js","backup.js","host.jsx","keys.js","markers.js","media.js","MultiCamKeys.exe","previews.js","proxy.js","relink.js","shorts.js",@"CSXS\manifest.xml"};
+ static readonly string[] panelFiles={"index.html","panel.js","audio.js","backup.js","host.jsx","keys.js","markers.js","media.js","MultiCamKeys.exe","previews.js","proxy.js","relink.js","shorts.js",@"CSXS\manifest.xml",@"META-INF\signatures.xml","mimetype"};
  static readonly string[] tools={"ffmpeg.exe","ffprobe.exe","LICENSE","README.txt"};
  #if TEST
  internal static readonly string Lab=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"laboratorio");
@@ -155,7 +155,7 @@ internal static class Core {
  }
  #endif
  }
- static void Register(bool remove,bool enable){
+ static void Register(bool remove){
  #if !TEST
  if(remove){
    using(var old=Registry.CurrentUser.OpenSubKey(Arp)){
@@ -175,21 +175,28 @@ internal static class Core {
   key.SetValue("Publisher","GPiason");key.SetValue("InstallLocation",Home);
   key.SetValue("DisplayIcon",RemoveExe+",0");key.SetValue("UninstallString","\""+RemoveExe+"\"");
   key.SetValue("NoModify",1);key.SetValue("NoRepair",1);key.SetValue("EstimatedSize",448000);
-  if(enable&&!DebugOn()){
-   using(var k=Registry.CurrentUser.CreateSubKey(Csxs)){
-    key.SetValue("PreviousDebug",Convert.ToString(k.GetValue("PlayerDebugMode","")));
-    key.SetValue("EnabledByMCS",1);
-    k.SetValue("PlayerDebugMode","1",RegistryValueKind.String);
-   }
-  }
+
  }
  #endif
  }
- internal static void Run(bool remove,bool enable,Action<int,string> progress){
+ internal static void Run(bool remove,Action<int,string> progress){
   if(!Environment.Is64BitProcess||Environment.OSVersion.Platform!=PlatformID.Win32NT)throw new IOException("Use o Windows x64.");
   Closed();progress(10,"Conferindo a instalação");
-  if(!remove&&new DriveInfo(Path.GetPathRoot(ProgramRoot)).AvailableFreeSpace<550000000L)
-    throw new IOException("Libere pelo menos 550 MB no disco de instalação.");
+  if(!remove&&new DriveInfo(Path.GetPathRoot(ProgramRoot)).AvailableFreeSpace<1000000000L)
+    throw new IOException("Libere pelo menos 1 GB no disco de instalação.");
+  if(!remove&&Directory.Exists(Panel)){
+   var allowed=new HashSet<string>(panelFiles,StringComparer.OrdinalIgnoreCase);
+   var pending=new Stack<string>();pending.Push(Panel);
+   while(pending.Count>0){
+    string folder=pending.Pop();
+    Safe(Path.Combine(folder,"index.html"));
+    foreach(string file in Directory.GetFiles(folder)){
+     string rel=file.Substring(Panel.Length+1);
+     if(!allowed.Contains(rel))throw new IOException("Mova este arquivo para fora do painel antes de atualizar para preservar a assinatura: "+file);
+    }
+    foreach(string dir in Directory.GetDirectories(folder))pending.Push(dir);
+   }
+  }
   using(var tx=new Change()){
    if(remove){foreach(string name in panelFiles)tx.Add(Path.Combine(Panel,name),null,null);}
    else AddZip(tx,"panel",Panel,panelFiles);
@@ -198,7 +205,7 @@ internal static class Core {
    RunElevated(remove);
    tx.Commit();
   }
-  progress(92,"Atualizando o registro de aplicativos");Register(remove,enable);
+  progress(92,"Atualizando o registro de aplicativos");Register(remove);
   progress(100,"Concluído");
  }
 }
