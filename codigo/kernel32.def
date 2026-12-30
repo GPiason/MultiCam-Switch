@@ -1,0 +1,25 @@
+LIBRARY kernel32.dll
+EXPORTS
+GetDriveTypeW
+GetFileAttributesExW
+WaitForSingleObject
+TerminateProcess
+CloseHandle
+CreatePipe
+CreateFileW
+CreateProcessW
+SetHandleInformation
+InitializeProcThreadAttributeList
+UpdateProcThreadAttribute
+DeleteProcThreadAttributeList
+GetProcessHeap
+HeapAlloc
+HeapFree
+GetTickCount64
+PeekNamedPipe
+Sleep
+ReadFile
+AcquireSRWLockExclusive
+ReleaseSRWLockExclusive
+GetFileSizeEx
+GetEnvironmentVariableW

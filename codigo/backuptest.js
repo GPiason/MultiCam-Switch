@@ -1,0 +1,48 @@
+'use strict';
+const fs=require('fs'),os=require('os'),path=require('path'),vm=require('vm'),assert=require('assert');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'MCS Cópia '));
+process.env.LOCALAPPDATA=dir;
+const bk=require('../panel/backup');
+async function run(){
+ const ctx={window:{},Folder:{selectDialog:()=>({fsName:dir})},File:{openDialog:()=>({fsName:file})}};
+ for(const script of ['keys.js','host.jsx'])vm.runInNewContext(fs.readFileSync('panel/'+script,'utf8'),ctx);
+ const checkKeys=ctx.window.MCSCheckKeys;
+ const kp='br.gpiason.multicamswitch.keys.v1',pv='br.gpiason.multicamswitch.previews.v1';
+ const rows=Array(32).fill(null);rows[0]=[1,49];rows[1]=[2,186];
+ const config={enabled:true,rows,legends:{186:'ç'}};
+ const a='dc3.'+'a'.repeat(24)+'.0',b='dc3.'+'b'.repeat(24)+'.1';
+ const m=new Map([[kp,JSON.stringify(config)],[pv,'off'],[a,'CÂMERA Ç Á'],['other','unrelated']]);
+ let fail=null;
+ const store={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,
+  setItem(k,v){if(k===fail){fail=null;throw Error('quota');}m.set(k,v)},removeItem:k=>m.delete(k)};
+ const ui={},doc={getElementById:id=>ui[id]||(ui[id]={})};
+ let file,reloads=0;
+ const host=async(method,args)=>ctx.GPDirect[method](...args).slice(3);
+ bk.mount({doc,host,store,checkKeys,ready(){},reload(){reloads++}});
+ await ui.bkSave.onclick();
+ file=path.join(dir,fs.readdirSync(dir)[0]);
+ assert(!fs.readFileSync(file,'utf8').includes('unrelated'));
+ const data=bk.read(file,checkKeys);
+ assert.equal(data[a],'CÂMERA Ç Á');
+ m.set(a,'Face');m.set(b,'LIVE');m.set(pv,'on');m.delete(kp);
+ const old=bk.raw(store);
+ await ui.bkLoad.onclick();assert(!ui.bkApply.hidden);assert.deepStrictEqual(bk.raw(store),old);
+ ui.bkCancel.onclick();assert.deepStrictEqual(bk.raw(store),old);
+ await ui.bkLoad.onclick();ui.bkApply.onclick();
+ assert.equal(reloads,1);assert.equal(m.get(a),data[a]);assert.equal(m.get(b),'LIVE');
+ assert.equal(m.get(kp),data[kp]);assert.equal(m.get(pv),'off');
+ await ui.bkUndo.onclick();ui.bkApply.onclick();assert.equal(reloads,2);
+ assert.deepStrictEqual(bk.raw(store),old);
+ fail=pv;assert.throws(()=>bk.restore(store,data,checkKeys),/anterior recuperada/);
+ assert.deepStrictEqual(bk.raw(store),old);
+ assert.throws(()=>bk.validate({unknown:'x'},checkKeys));
+ const bad=JSON.parse(JSON.stringify(config));bad.rows[2]=bad.rows[0];
+ assert.throws(()=>checkKeys(bad),/repete/);
+ await ui.bkLoad.onclick();
+ fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('CÂMERA','OTHER'));
+ ui.bkApply.onclick();assert(ui.bkApply.hidden);assert.equal(reloads,2);
+ assert.throws(()=>bk.read(file,checkKeys),/incompleto/);
+ assert.equal(m.get('other'),'unrelated');assert.deepStrictEqual(bk.raw(store),old);
+ console.log('Backup, merge, cancel, undo, quota rollback and corrupt JSON OK');
+}
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(dir,{recursive:true,force:true}));
