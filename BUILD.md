@@ -9,7 +9,7 @@ python -m pip install Pillow
 python build.py --headers "C:\Dev\PremiereSDK\Examples\Headers" --zig "C:\Dev\zig\zig.exe" --zxpsign "C:\Dev\ZXPSignCmd.exe"
 ~~~
 
-Use uma pasta build limpa. O resultado é build/MultiCam-Switch-5.0.0-Windows-x64.exe.
+Use uma pasta build limpa. O resultado é build/MultiCam-Switch-5.1.0-Windows-x64.exe.
 
 ## Testes sem Premiere
 
@@ -37,3 +37,16 @@ Para testar em diretório isolado após compilar, execute os comandos abaixo na 
 .\build\setup\lab.exe
 .\build\setup\lab.exe remove
 ~~~
+
+## Publicar uma atualização
+
+Use PowerShell 7.4+ no perfil Windows que mantém a chave de publicação. Atualize as versões no painel, manifesto e instalador. Compile, execute os testes e gere os metadados com a chave existente fora do repositório.
+
+~~~powershell
+./sign-update.ps1 -KeyFile $keyPath -Version 5.1.0 -Notes 'Resumo das mudanças' | Set-Content update.txt
+node codigo/updatetest.js 5.1.0 update.txt
+~~~
+
+Use um arquivo de saída fora do repositório ou descarte update.txt após copiar. Cole o comentário HTML completo gerado no fim das notas da release, anexe o EXE exato e marque a tag vX.Y.Z estável como Latest. Não recompile depois de assinar. Confirme o download com o painel antes de anunciar a atualização.
+
+A chave privada é protegida por DPAPI no perfil Windows que a gerou. Preserve a chave e o perfil. Nunca publique a chave. A opção -Initialize serve apenas para criar uma identidade nova em um fork. Substituir a chave pública exige planejar a migração dos clientes existentes.

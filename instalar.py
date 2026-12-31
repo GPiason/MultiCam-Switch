@@ -55,4 +55,4 @@ with tempfile.TemporaryDirectory(dir=build) as tmp:
     run(python,'-I','build.py','--headers',headers,'--zig',d/zig/'zig.exe','--zxpsign',signer)
     run(signer,'-verify',build/'setup/panel.zip')
 if not args.build_only:
-    run(build/'MultiCam-Switch-5.0.0-Windows-x64.exe')
+    run(build/'MultiCam-Switch-5.1.0-Windows-x64.exe')

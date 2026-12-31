@@ -1,3 +1,10 @@
+# MultiCam Switch 5.1.0
+
+- Aviso discreto de versão estável na engrenagem e consulta diária opcional.
+- Verificação manual, notas da versão e download com progresso em Configurações → Sobre.
+- Validação de assinatura e integridade antes da abertura do instalador.
+- O instalador aberto pelo painel aguarda o fechamento dos aplicativos de vídeo sem encerrar processos.
+
 # MultiCam Switch 5.0.0
 
 Mudanças desde a 4.5.0 Beta para Premiere 26+ no Windows x64.
