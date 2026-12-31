@@ -10,11 +10,11 @@ using System.Security.Principal;
 using Microsoft.Win32;
 
 internal static partial class Core {
- public const string Version="5.0.0";
+ public const string Version="5.1.0";
  public const string Product="MultiCam Switch";
  const string Arp=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\GPiason.MultiCamSwitch";
  const string Csxs=@"Software\Adobe\CSXS.12";
- static readonly string[] panelFiles={"index.html","panel.js","audio.js","backup.js","host.jsx","keys.js","markers.js","media.js","MultiCamKeys.exe","previews.js","proxy.js","relink.js","shorts.js",@"CSXS\manifest.xml",@"META-INF\signatures.xml","mimetype"};
+ static readonly string[] panelFiles={"index.html","panel.js","update.js","audio.js","backup.js","host.jsx","keys.js","markers.js","media.js","MultiCamKeys.exe","previews.js","proxy.js","relink.js","shorts.js",@"CSXS\manifest.xml",@"META-INF\signatures.xml","mimetype"};
  static readonly string[] tools={"ffmpeg.exe","ffprobe.exe","LICENSE","README.txt"};
  #if TEST
  internal static readonly string Lab=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"laboratorio");

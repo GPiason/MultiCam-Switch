@@ -4,7 +4,7 @@ from zipfile import ZipFile
 import os,hashlib,subprocess as sp,sys
 sys.stdout.reconfigure(encoding='utf8')
 src=Path(os.environ['MCS_STAGE'])
-out=Path('../MultiCam-Switch-5.0.0-Windows-x64.exe')
+out=Path('../MultiCam-Switch-5.1.0-Windows-x64.exe')
 csc=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 ico=Image.new('RGBA',(256,256))
 d=ImageDraw.Draw(ico)
@@ -18,8 +18,8 @@ Path('Info.cs').write_text('''using System.Reflection;
 [assembly: AssemblyTitle("MultiCam Switch")]
 [assembly: AssemblyCompany("GPiason")]
 [assembly: AssemblyProduct("MultiCam Switch")]
-[assembly: AssemblyVersion("5.0.0.0")]
-[assembly: AssemblyFileVersion("5.0.0.0")]''')
+[assembly: AssemblyVersion("5.1.0.0")]
+[assembly: AssemblyFileVersion("5.1.0.0")]''')
 base=[str(csc),'/nologo','/platform:x64','/optimize+','/codepage:65001','/r:System.IO.Compression.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/win32icon:mcs.ico','/win32manifest:app.manifest','Core.cs','Tools.cs','Info.cs','Hashes.cs']
 ui=['/target:winexe','Setup.cs']
 import secrets,tempfile

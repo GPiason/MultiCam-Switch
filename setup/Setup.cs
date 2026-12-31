@@ -36,7 +36,7 @@ class Setup:Form {
   Controls.Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom,Bounds=new Rectangle(30,25,46,46)});
   TextAt(88,24,380,30,Core.Product,15,ink,true);
   TextAt(90,54,390,24,"GPiason    /    Premiere 26+    /    Windows x64",9,muted,false);
-  step=TextAt(474,34,120,29,"5.0.0",10,mint,true);step.TextAlign=ContentAlignment.MiddleRight;
+  step=TextAt(474,34,120,29,"5.1.0",10,mint,true);step.TextAlign=ContentAlignment.MiddleRight;
   Controls.Add(new Panel{Bounds=new Rectangle(32,88,560,1),BackColor=Color.FromArgb(57,63,70)});
   title=TextAt(30,108,565,51,"",19,ink,true);
   copy=TextAt(32,164,560,101,"",11,ink,false);
@@ -54,11 +54,11 @@ class Setup:Form {
   next.Enabled=true;
   if(p==0){
    title.Text=remove?"Remover o MultiCam Switch?":update?"Atualização disponível":"Tudo pronto para começar";
-   copy.Text=remove?"O painel deste perfil e os componentes compartilhados do MultiCam Switch serão removidos. Isso afeta outros usuários da máquina.":"Feche o Premiere, o Media Encoder e o After Effects. Todos os componentes estão incluídos. O Windows pedirá permissão de administrador.";
+   copy.Text=remove?"O painel deste perfil e os componentes compartilhados do MultiCam Switch serão removidos. Isso afeta outros usuários da máquina.":"Feche o Premiere, o Media Encoder e o After Effects. O FFmpeg será verificado. O Windows pedirá permissão de administrador.";
    small.Text=remove?"Os projetos, as referências .gpc, os proxies e os backups serão mantidos. As câmeras .gpc ficarão offline sem o leitor.":"Reserve 1 GB livre. O instalador baixa e verifica o FFmpeg 9.0.2 de Gyan (258 MB) se necessário. Seus ajustes serão mantidos.";
    next.Text=remove?"Avançar":update?"Atualizar":"Instalar";
   }else{
-   title.Text=remove?"Confirmar remoção":update?"Atualizar para a versão 5.0.0":"Confirmar instalação";
+   title.Text=remove?"Confirmar remoção":update?"Atualizar para a versão 5.1.0":"Confirmar instalação";
    copy.Text=remove?"O Windows solicitará permissão de administrador para remover os componentes compartilhados.":"Painel para a conta atual e leitor para o computador. O Windows solicitará permissão de administrador. Reserve 1 GB livre.";
    small.Text=remove?"Se preferir continuar usando o plugin, clique em Voltar e depois em Cancelar.":Core.Home+"\nFFmpeg 9.0.2 • Gyan • GPL v3. Licença e informações da compilação incluídas na pasta bin.";
    next.Text=remove?"Desinstalar":update?"Atualizar":"Instalar";
@@ -83,12 +83,26 @@ class Setup:Form {
    if((args.Length==1||(!remove&&args.Length==2))&&args[0]==(remove?"/remove-machine":"/install-machine")){
     Core.Machine(remove,args.Length==2?args[1]:null);return 0;
    }
-   if(args.Length!=0)return 2;
+   bool wait=!remove&&args.Length==1&&args[0]=="/wait";
+   if(!wait&&args.Length!=0)return 2;
    using(var guard=new Mutex(false,"Local\\GPiason.MultiCamSwitch.Setup")){
     if(!guard.WaitOne(0))return 3;
     try{
      Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-     Application.Run(new Setup());return 0;
+     var form=new Setup();
+     if(wait){
+      var timer=new System.Windows.Forms.Timer{Interval=1200};
+      form.next.Enabled=false;
+      form.title.Text="Aguardando o fechamento";
+      form.copy.Text="Salve seus projetos e feche o Premiere, o Media Encoder e o After Effects. Depois, clique em Atualizar.";
+      timer.Tick+=(o,e)=>{
+       try{Core.Closed();}catch(IOException){return;}
+       timer.Stop();form.ShowPage(0);
+      };
+      form.FormClosed+=(o,e)=>timer.Dispose();
+      timer.Start();
+     }
+     Application.Run(form);return 0;
     }finally{guard.ReleaseMutex();}
    }
   }catch(Exception e){MessageBox.Show(e.Message,"MultiCam Switch",MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;}
