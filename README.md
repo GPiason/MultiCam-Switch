@@ -2,6 +2,12 @@
 
 Plugin para Adobe Premiere Pro 26+ no Windows x64. Versão 5.1.1.
 
+**MultiCam Switch em 1 minuto**
+
+Veja como trocar de câmera sem perder o vínculo com o áudio, configurar atalhos, criar Shorts e gerar proxies por faixa.
+
+https://github.com/user-attachments/assets/ce29fb86-e93e-4f3b-bac2-d00108348de4
+
 Selecione um ou mais cortes na timeline e clique na faixa de vídeo desejada, por exemplo Jogo, Live ou Vertical. O painel usa o MP4 com múltiplas faixas e cria pequenas referências .gpc. Mantenha o original disponível. Proxies opcionais ocupam espaço adicional.
 
 [Novidades da versão 5.1.1](CHANGELOG.md)
