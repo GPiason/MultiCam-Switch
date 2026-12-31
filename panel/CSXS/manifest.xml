@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="br.gpiason.duocam" ExtensionBundleVersion="5.1.0" ExtensionBundleName="MultiCam Switch">
-  <ExtensionList><Extension Id="br.gpiason.duocam.panel" Version="5.1.0"/></ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="br.gpiason.duocam" ExtensionBundleVersion="5.1.1" ExtensionBundleName="MultiCam Switch">
+  <ExtensionList><Extension Id="br.gpiason.duocam.panel" Version="5.1.1"/></ExtensionList>
   <ExecutionEnvironment>
     <HostList><Host Name="PPRO" Version="[26.0,99.9]"/></HostList>
     <LocaleList><Locale Code="All"/></LocaleList>

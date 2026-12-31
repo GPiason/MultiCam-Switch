@@ -10,7 +10,7 @@ using System.Security.Principal;
 using Microsoft.Win32;
 
 internal static partial class Core {
- public const string Version="5.1.0";
+ public const string Version="5.1.1";
  public const string Product="MultiCam Switch";
  const string Arp=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\GPiason.MultiCamSwitch";
  const string Csxs=@"Software\Adobe\CSXS.12";

@@ -36,7 +36,7 @@ class Setup:Form {
   Controls.Add(new PictureBox{Image=Icon.ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom,Bounds=new Rectangle(30,25,46,46)});
   TextAt(88,24,380,30,Core.Product,15,ink,true);
   TextAt(90,54,390,24,"GPiason    /    Premiere 26+    /    Windows x64",9,muted,false);
-  step=TextAt(474,34,120,29,"5.1.0",10,mint,true);step.TextAlign=ContentAlignment.MiddleRight;
+  step=TextAt(474,34,120,29,"5.1.1",10,mint,true);step.TextAlign=ContentAlignment.MiddleRight;
   Controls.Add(new Panel{Bounds=new Rectangle(32,88,560,1),BackColor=Color.FromArgb(57,63,70)});
   title=TextAt(30,108,565,51,"",19,ink,true);
   copy=TextAt(32,164,560,101,"",11,ink,false);
@@ -58,7 +58,7 @@ class Setup:Form {
    small.Text=remove?"Os projetos, as referências .gpc, os proxies e os backups serão mantidos. As câmeras .gpc ficarão offline sem o leitor.":"Reserve 1 GB livre. O instalador baixa e verifica o FFmpeg 9.0.2 de Gyan (258 MB) se necessário. Seus ajustes serão mantidos.";
    next.Text=remove?"Avançar":update?"Atualizar":"Instalar";
   }else{
-   title.Text=remove?"Confirmar remoção":update?"Atualizar para a versão 5.1.0":"Confirmar instalação";
+   title.Text=remove?"Confirmar remoção":update?"Atualizar para a versão 5.1.1":"Confirmar instalação";
    copy.Text=remove?"O Windows solicitará permissão de administrador para remover os componentes compartilhados.":"Painel para a conta atual e leitor para o computador. O Windows solicitará permissão de administrador. Reserve 1 GB livre.";
    small.Text=remove?"Se preferir continuar usando o plugin, clique em Voltar e depois em Cancelar.":Core.Home+"\nFFmpeg 9.0.2 • Gyan • GPL v3. Licença e informações da compilação incluídas na pasta bin.";
    next.Text=remove?"Desinstalar":update?"Atualizar":"Instalar";

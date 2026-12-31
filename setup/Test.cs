@@ -8,7 +8,7 @@ class Test {
   string index=Path.Combine(Core.Panel,"index.html");
   if(args.Length==0){
    Core.Run(false,(n,s)=>Console.WriteLine(s));
-   Assert(File.ReadAllText(index).Contains("5.1.0"));
+   Assert(File.ReadAllText(index).Contains("5.1.1"));
    Assert(File.Exists(Path.Combine(Core.Panel,"META-INF","signatures.xml")));
    File.WriteAllText(marker,"preserve");
    bool refused=false;
@@ -18,7 +18,7 @@ class Test {
    File.WriteAllText(index,"4.4.0");
    var stamp=File.GetLastWriteTimeUtc(Path.Combine(Core.Bin,"ffmpeg.exe"));
    Core.Run(false,(n,s)=>{});
-   Assert(File.ReadAllText(index).Contains("5.1.0"));
+   Assert(File.ReadAllText(index).Contains("5.1.1"));
    Assert(stamp==File.GetLastWriteTimeUtc(Path.Combine(Core.Bin,"ffmpeg.exe")));
    Assert(File.Exists(Core.Reader)&&File.Exists(Core.RemoveExe));
    File.WriteAllText(index,"4.4.0");

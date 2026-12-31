@@ -1,3 +1,7 @@
+# MultiCam Switch 5.1.1
+
+- Corrige acentos, separadores e reticências nas mensagens do atualizador.
+
 # MultiCam Switch 5.1.0
 
 - Aviso discreto de versão estável na engrenagem e consulta diária opcional.

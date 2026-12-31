@@ -1,20 +1,20 @@
 # MultiCam Switch
 
-Plugin para Adobe Premiere Pro 26+ no Windows x64. Versão 5.1.0.
+Plugin para Adobe Premiere Pro 26+ no Windows x64. Versão 5.1.1.
 
 Selecione um ou mais cortes na timeline e clique na faixa de vídeo desejada, por exemplo Jogo, Live ou Vertical. O painel usa o MP4 com múltiplas faixas e cria pequenas referências .gpc. Mantenha o original disponível. Proxies opcionais ocupam espaço adicional.
 
-[Novidades da versão 5.1.0](CHANGELOG.md)
+[Novidades da versão 5.1.1](CHANGELOG.md)
 
 ## Instalação no Windows x64
 
-Baixe [MultiCam-Switch-5.1.0-Windows-x64.exe](https://github.com/GPiason/MultiCam-Switch/releases/download/v5.1.0/MultiCam-Switch-5.1.0-Windows-x64.exe). Feche o Premiere, o Media Encoder e o After Effects. Execute o arquivo e escolha **Instalar** ou **Atualizar**. A instalação dos componentes compartilhados requer permissão de administrador.
+Baixe [MultiCam-Switch-5.1.1-Windows-x64.exe](https://github.com/GPiason/MultiCam-Switch/releases/download/v5.1.1/MultiCam-Switch-5.1.1-Windows-x64.exe). Feche o Premiere, o Media Encoder e o After Effects. Execute o arquivo e escolha **Instalar** ou **Atualizar**. A instalação dos componentes compartilhados requer permissão de administrador.
 
 Reserve 1 GB livre. Na primeira instalação, o assistente baixa o FFmpeg de Gyan (258 MB) e verifica o SHA-256. Atualizações reutilizam a mesma versão se os arquivos estiverem íntegros. A edição funciona sem internet. Não é preciso instalar Python ou o SDK para usar o executável.
 
 ## Atualizações
 
-Quem usa a 5.0.0 precisa instalar a 5.1.0 manualmente uma vez. Depois, a engrenagem mostra um ponto verde quando há uma versão estável mais recente. Em **Configurações → Sobre**, veja as novidades, escolha **Atualizar agora** ou **Ver depois**, consulte manualmente ou desative a consulta diária. A consulta usa a API pública do GitHub e não envia nomes de projetos ou mídias.
+Quem usa a 5.0.0 precisa instalar a 5.1.1 manualmente uma vez. Na 5.1.0, use **Verificar agora** em **Configurações → Sobre**. Depois, a engrenagem mostra um ponto verde quando há uma versão estável mais recente. Em **Configurações → Sobre**, veja as novidades, escolha **Atualizar agora** ou **Ver depois**, consulte manualmente ou desative a consulta diária. A consulta usa a API pública do GitHub e não envia nomes de projetos ou mídias.
 
 Após o download, salve o trabalho, feche os aplicativos de vídeo da Adobe e confirme a atualização no instalador. O painel verifica a assinatura dos metadados da versão e o SHA-256 do arquivo antes de abri-lo. Essa assinatura não substitui o certificado de editor do Windows.
 

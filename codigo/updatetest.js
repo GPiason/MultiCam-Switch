@@ -16,3 +16,7 @@ assert.throws(()=>u.verify({...release,tag_name:'v99.0.0'},'5.0.0'));
 assert.throws(()=>u.verify({...release,assets:[]},'5.0.0'));
 exe[0]^=1;assert.throws(()=>u.validate(exe,item.info));
 console.log('Signature, versions, asset and tamper checks OK');
+
+const source=fs.readFileSync(require.resolve('../panel/update'),'utf8');
+assert(!/[^\x00-\x7f]/.test(source),'Use Unicode escapes in updater strings');
+assert(source.includes(String.raw`Voc\u00ea j\u00e1 usa a vers\u00e3o mais recente.`));
